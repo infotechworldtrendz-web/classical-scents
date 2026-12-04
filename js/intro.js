@@ -1,64 +1,82 @@
-/* Classical Scents: spray intro. Plays once per visit while the page loads behind it.
-   Skipped for reduced motion, data saver, slow connections, or if its images are late.
-   To turn it off, remove the intro.js script line from the pages. */
+/* Classical Scents: spray intro. Plays once per visit, and again when the page is refreshed.
+   The bottle appears as soon as it has loaded, then sprays once the mist and droplets are ready.
+   Off for reduced motion and data saver. To remove it, delete the intro.js script line from the pages. */
 (function () {
   var d = document, root = d.documentElement, net = navigator.connection || {};
-  var WAIT = 1000; // longest time (ms) to wait for the images before skipping
-  try {
-    if (sessionStorage.getItem('cs_intro')) return;
-    sessionStorage.setItem('cs_intro', '1');
-  } catch (e) { return; }
-  if (d.hidden || net.saveData || /2g|3g/.test(net.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var WAIT = 2500; // longest time (ms) the page may stay covered while the images load
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  try { if (sessionStorage.getItem('cs_intro') && !(nav && nav.type === 'reload')) return; } catch (e) { return; }
+  if (net.saveData || /2g/.test(net.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var css = d.createElement('style');
   css.textContent =
     '.ci,.ci i{position:fixed;inset:0;display:block}.ci{z-index:9999;overflow:hidden;cursor:pointer}' +
     '.ci-k{background:radial-gradient(circle at 50% 46%,#4a3618 0,#1a140b 38%,#0b0b0b 72%)}' +
     '.ci-g{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:rgba(20,16,10,.3);opacity:0}' +
-    '.ci-d{background:center/cover no-repeat url(images/intro-drops.webp);opacity:0}' +
+    '.ci-d{background:center/cover no-repeat;opacity:0}' +
     '.ci-b{position:absolute;left:50%;top:52%;height:min(64vh,118vw);aspect-ratio:409/760;transform:translate(-50%,-50%)}' +
-    '.ci-b img{display:block;width:100%;height:100%;opacity:0}' +
-    '.ci .ci-m{position:absolute;inset:auto;left:50%;top:3.3%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;background:center/contain no-repeat url(images/intro-mist.webp);opacity:0}' +
-    '.ci.go .ci-b img{animation:ciB .82s cubic-bezier(.22,1,.36,1) both}' +
-    '.ci.go .ci-m{animation:ciM .7s .34s cubic-bezier(.16,.8,.4,1) both}' +
-    '.ci.go .ci-m+.ci-m{animation-delay:.42s;rotate:70deg}' +
-    '.ci.go .ci-k{animation:ciOut .32s .64s ease-in both}' +
-    '.ci.go .ci-g{animation:ciG .95s .6s ease-in-out both}' +
-    '.ci.go .ci-d{animation:ciD 1.02s .56s ease-in-out both}' +
-    '@keyframes ciB{0%{opacity:0;transform:scale(.93)}30%,42%{opacity:1;transform:none}48%{transform:translateY(.8%)}56%{transform:none}78%{opacity:1}100%{opacity:0;transform:scale(1.06)}}' +
+    '.ci-b img{display:block;width:100%;height:100%;animation:ciIn .35s cubic-bezier(.22,1,.36,1) both}' +
+    '.ci .ci-m{position:absolute;inset:auto;left:50%;top:3.3%;width:60vmax;height:60vmax;margin:-30vmax 0 0 -30vmax;background:center/contain no-repeat;opacity:0}' +
+    '.ci.go .ci-b img{animation:ciB .55s ease-in-out both}' +
+    '.ci.go .ci-m{animation:ciM .7s .06s cubic-bezier(.16,.8,.4,1) both}' +
+    '.ci.go .ci-m+.ci-m{animation-delay:.14s;rotate:70deg}' +
+    '.ci.go .ci-k{animation:ciOut .32s .36s ease-in both}' +
+    '.ci.go .ci-g{animation:ciG 1s .32s ease-in-out both}' +
+    '.ci.go .ci-d{animation:ciD 1.1s .28s ease-in-out both}' +
+    '@keyframes ciIn{from{opacity:0;transform:scale(.93)}}' +
+    '@keyframes ciB{18%{transform:translateY(.8%)}33%{transform:none}64%{opacity:1}100%{opacity:0;transform:scale(1.06)}}' +
     '@keyframes ciM{0%{opacity:0;transform:scale(.03)}18%{opacity:1}55%{opacity:.95}100%{opacity:0;transform:scale(3.4)}}' +
     '@keyframes ciOut{to{opacity:0}}' +
     '@keyframes ciG{0%{opacity:0}12%,40%{opacity:1}100%{opacity:0}}' +
     '@keyframes ciD{0%{opacity:0;transform:scale(1.05)}16%,50%{opacity:1;transform:none}100%{opacity:0;transform:translateY(1.5%)}}';
   root.appendChild(css);
 
-  var el = d.createElement('div');
+  var el = d.createElement('div'), done = false, late;
   el.className = 'ci';
   el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = '<i class="ci-k"></i>';
+  el.innerHTML = '<i class="ci-g"></i><i class="ci-k"></i><div class="ci-b"><i class="ci-m"></i><i class="ci-m"></i></div><i class="ci-d"></i>';
   root.appendChild(el);
 
-  var done = false, imgs = [];
+  function seen() { try { sessionStorage.setItem('cs_intro', '1'); } catch (e) { } }
   function end() {
     if (done) return;
     done = true;
+    clearTimeout(late);
     el.remove(); css.remove();
-    if (el.className === 'ci') imgs.forEach(function (i) { i.src = ''; }); // skipped: cancel the downloads
-    d.removeEventListener('keydown', end);
+    d.removeEventListener('keydown', skip);
   }
-  el.addEventListener('click', end);
-  d.addEventListener('keydown', end);
+  function skip() { seen(); end(); }
+  el.addEventListener('click', skip);
+  d.addEventListener('keydown', skip);
   el.addEventListener('animationend', function (e) { if (e.animationName === 'ciD') end(); });
 
-  var late = setTimeout(end, WAIT);
-  Promise.all(['bottle', 'mist', 'drops'].map(function (n) {
-    var i = new Image(); i.fetchPriority = 'low'; i.src = 'images/intro-' + n + '.webp'; imgs.push(i); return i.decode();
-  })).then(function () {
-    if (done) return;
-    clearTimeout(late);
-    el.innerHTML = '<i class="ci-g"></i><i class="ci-k"></i><div class="ci-b"><i class="ci-m"></i><i class="ci-m"></i></div><i class="ci-d"></i>';
-    imgs[0].alt = ''; el.children[2].insertBefore(imgs[0], el.children[2].firstChild);
-    el.className = 'ci go';
-    setTimeout(end, 5000); // safety net: the page can never stay covered
-  }, end);
+  function load(name) {
+    var i = new Image();
+    i.alt = ''; i.fetchPriority = 'high'; i.src = 'images/intro-' + name + '.webp';
+    return i.decode().then(function () { return i; });
+  }
+  var bottle = load('bottle'), rest = Promise.all([load('mist'), load('drops')]);
+
+  bottle.catch(end); rest.catch(end);
+
+  function start() {
+    late = setTimeout(end, WAIT); // too slow: show the page, and try again on the next one
+    bottle.then(function (img) {
+      if (done) return;
+      var box = el.querySelector('.ci-b');
+      box.insertBefore(img, box.firstChild);
+      return Promise.all([rest, new Promise(function (r) { setTimeout(r, 350); })]).then(function (r) {
+        if (done) return;
+        clearTimeout(late);
+        el.querySelectorAll('.ci-m').forEach(function (m) { m.style.backgroundImage = 'url(' + r[0][0].src + ')'; });
+        el.querySelector('.ci-d').style.backgroundImage = 'url(' + r[0][1].src + ')';
+        el.className = 'ci go';
+        seen();
+        late = setTimeout(end, 4000); // safety net: the page can never stay covered
+      });
+    }).catch(end);
+  }
+  // opened in a background tab: wait until the visitor actually looks at it
+  if (!d.hidden) start();
+  else d.addEventListener('visibilitychange', function f() { if (!d.hidden) { d.removeEventListener('visibilitychange', f); start(); } });
 })();
