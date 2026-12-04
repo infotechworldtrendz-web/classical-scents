@@ -52,7 +52,7 @@
   }
   /* Stone-stage tile: moody backdrop, bottle standing on the stone and breaking out of the frame. */
   function stageHtml(p, withText, extraHtml) {
-    var src = 'images/products/' + p.image, url = 'product.html?id=' + p.id, cw = (p.cut || [380, 720])[0];
+    var src = 'images/products/' + p.image, url = 'product.html?id=' + p.id, cw = p.cut || [380, 720];
     return '<div class="stage" style="--accent:' + (p.accent || '#C9A55C') + '">' +
       '<a class="stage__tile" href="' + url + '" aria-label="Discover ' + esc(p.name) + '">' +
         '<picture class="stage__bg"><source type="image/webp" srcset="' + src + '-stage.webp"><img src="' + src + '-stage.jpg" width="1000" height="900" alt="" loading="lazy" decoding="async"></picture>' +
@@ -60,7 +60,7 @@
         (withText ? '<span class="stage__text"><span class="stage__name">' + esc(p.name) + '</span><span class="stage__kicker">Extrait de Parfum</span><span class="stage__line">' + esc(p.tagline || '') + '</span></span>' +
           '<span class="stage__cta"><span class="stage__arrow"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></span>discover</span>' : '') +
       '</a>' +
-      '<picture class="stage__bottle"><source type="image/webp" srcset="' + src + '-cut.webp"><img src="' + src + '-cut.png" width="' + cw + '" height="720" alt="' + esc(p.name) + ' perfume bottle" loading="lazy" decoding="async"></picture>' +
+      '<picture class="stage__bottle"><source type="image/webp" srcset="' + src + '-cut.webp"><img src="' + src + '-cut.png" width="' + cw[0] + '" height="' + cw[1] + '" alt="' + esc(p.name) + ' perfume bottle" loading="lazy" decoding="async"></picture>' +
     '</div>';
   }
   function card(p) {
