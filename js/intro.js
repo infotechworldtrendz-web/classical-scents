@@ -1,11 +1,15 @@
-/* Classical Scents: spray intro. Plays once per visit, and again when the page is refreshed.
+/* Classical Scents: spray intro. Full version on the first page of a visit and on refresh,
+   then a faster one (about a second) on every other page. Not on back/forward.
+   For the first page only, set EVERY_PAGE to false.
    The bottle appears as soon as it has loaded, then sprays once the mist and droplets are ready.
    Off for reduced motion and data saver. To remove it, delete the intro.js script line from the pages. */
 (function () {
   var d = document, root = d.documentElement, net = navigator.connection || {};
-  var WAIT = 2500; // longest time (ms) the page may stay covered while the images load
+  var EVERY_PAGE = true, quick = false;
   var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  try { if (sessionStorage.getItem('cs_intro') && !(nav && nav.type === 'reload')) return; } catch (e) { return; }
+  try { quick = !!sessionStorage.getItem('cs_intro') && !(nav && nav.type === 'reload'); } catch (e) { return; }
+  if (quick && (!EVERY_PAGE || (nav && nav.type === 'back_forward'))) return;
+  var WAIT = quick ? 900 : 2500; // longest time (ms) the page may stay covered while the images load
   if (net.saveData || /2g/.test(net.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var css = d.createElement('style');
@@ -65,12 +69,13 @@
       if (done) return;
       var box = el.querySelector('.ci-b');
       box.insertBefore(img, box.firstChild);
-      return Promise.all([rest, new Promise(function (r) { setTimeout(r, 350); })]).then(function (r) {
+      return Promise.all([rest, new Promise(function (r) { setTimeout(r, quick ? 180 : 350); })]).then(function (r) {
         if (done) return;
         clearTimeout(late);
         el.querySelectorAll('.ci-m').forEach(function (m) { m.style.backgroundImage = 'url(' + r[0][0].src + ')'; });
         el.querySelector('.ci-d').style.backgroundImage = 'url(' + r[0][1].src + ')';
         el.className = 'ci go';
+        if (quick && el.getAnimations) el.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = 1.7; });
         seen();
         late = setTimeout(end, 4000); // safety net: the page can never stay covered
       });
