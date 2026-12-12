@@ -95,7 +95,7 @@
     root.appendChild(st); root.appendChild(box);
     function close() { if (gone) return; gone = true; st.remove(); box.remove(); d.removeEventListener('keydown', close); }
     box.addEventListener('click', close); d.addEventListener('keydown', close);
-    var t = setTimeout(close, 900), img = new Image();
+    var t = setTimeout(close, 2500), img = new Image();
     img.alt = ''; img.src = 'images/logo.svg';
     img.decode().then(function () {
       if (gone) return;
