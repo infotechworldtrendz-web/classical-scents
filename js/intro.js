@@ -2,7 +2,8 @@
    then a faster one (about a second) on every other page. Not on back/forward.
    For the first page only, set EVERY_PAGE to false.
    The bottle appears as soon as it has loaded, then sprays once the mist and droplets are ready.
-   Off for reduced motion and data saver. To remove it, delete the intro.js script line from the pages. */
+   With animations turned off on the device: a still logo fades in and out instead (first page and refresh only).
+   Off with data saver. To remove it, delete the intro.js script line from the pages. */
 (function () {
   var d = document, root = d.documentElement, net = navigator.connection || {};
   var EVERY_PAGE = true, quick = false;
@@ -10,7 +11,8 @@
   try { quick = !!sessionStorage.getItem('cs_intro') && !(nav && nav.type === 'reload'); } catch (e) { return; }
   if (quick && (!EVERY_PAGE || (nav && nav.type === 'back_forward'))) return;
   var WAIT = quick ? 900 : 2500; // longest time (ms) the page may stay covered while the images load
-  if (net.saveData || /2g/.test(net.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (net.saveData || /2g/.test(net.effectiveType || '')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if (!quick) fade(); return; }
 
   var css = d.createElement('style');
   css.textContent =
@@ -84,4 +86,25 @@
   // opened in a background tab: wait until the visitor actually looks at it
   if (!d.hidden) start();
   else d.addEventListener('visibilitychange', function f() { if (!d.hidden) { d.removeEventListener('visibilitychange', f); start(); } });
+// Calm version for devices that ask for less motion: opacity only, nothing moves.
+  function fade() {
+    var st = d.createElement('style'), box = d.createElement('div'), gone = false;
+    st.textContent = '.cf{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;cursor:pointer;background:radial-gradient(circle at 50% 46%,#2a2012 0,#0b0b0b 70%)}' +
+      '.cf img{width:min(64vw,380px);height:auto;opacity:0}';
+    box.className = 'cf'; box.setAttribute('aria-hidden', 'true');
+    root.appendChild(st); root.appendChild(box);
+    function close() { if (gone) return; gone = true; st.remove(); box.remove(); d.removeEventListener('keydown', close); }
+    box.addEventListener('click', close); d.addEventListener('keydown', close);
+    var t = setTimeout(close, 900), img = new Image();
+    img.alt = ''; img.src = 'images/logo.svg';
+    img.decode().then(function () {
+      if (gone) return;
+      clearTimeout(t); box.appendChild(img);
+      if (!img.animate) return close();
+      img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease', fill: 'forwards' });
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 1100, easing: 'ease', fill: 'forwards' }).onfinish = close;
+      try { sessionStorage.setItem('cs_intro', '1'); } catch (e) { }
+      setTimeout(close, 3000); // safety net
+    }, close);
+  }
 })();

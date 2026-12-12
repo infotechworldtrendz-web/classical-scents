@@ -45,7 +45,7 @@
   row('Animations on this device', reduce ? 'Turned off' : 'On', !reduce);
   if (reduce) {
     reasons.push('animations are turned off on this device');
-    fixes.push(['Turn animations back on',
+    fixes.push(['To see the full spray, turn animations back on',
       'Windows 11: Settings, Accessibility, Visual effects, switch on Animation effects.',
       'Windows 10: Settings, Ease of Access, Display, switch on Show animations in Windows.',
       'Mac: System Settings, Accessibility, Display, switch off Reduce motion. iPhone: Settings, Accessibility, Motion, switch off Reduce Motion.']);
@@ -88,7 +88,8 @@
   function finish() {
     document.getElementById('rows').innerHTML = rows.join('');
     var v = document.getElementById('verdict');
-    if (reasons.length) { v.className = 'verdict bad'; v.textContent = 'The spray is skipped here because ' + reasons.join(', and ') + '.'; }
+    if (reasons.length === 1 && reduce) { v.className = 'verdict'; v.textContent = 'Animations are turned off on this device, so it shows a calm logo fade instead of the spray. That is intended.'; }
+    else if (reasons.length) { v.className = 'verdict bad'; v.textContent = 'The spray is skipped here because ' + reasons.join(', and ') + '.' + (reduce ? ' With animations off, a calm logo fade shows instead.' : ''); }
     else { v.className = 'verdict ok'; v.textContent = 'Everything looks fine. The spray should play on this device. If it still does not, refresh the website once.'; }
     document.getElementById('fixes').innerHTML = fixes.map(function (f) { return '<div class="fix"><h2>' + f[0] + '</h2>' + f.slice(1).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'; }).join('');
   }
