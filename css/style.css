@@ -743,7 +743,6 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 /* Footer */
 .footer { background: #0a0a0a; padding-top: 96px; }
 .footer__h { letter-spacing: .26em; font-size: .64rem; }
-.footer__mark { margin: 72px 0 0; padding: 0 12px; overflow: hidden; text-align: center; white-space: nowrap; user-select: none; font-family: var(--serif); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; line-height: 1; font-size: clamp(1.9rem, 7.4vw, 8.4rem); color: transparent; -webkit-text-stroke: 1px rgba(201,165,92,.3); }
 .footer__bottom { margin-top: 40px; }
 .payments li { border-radius: 0; }
 
@@ -836,7 +835,6 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 :root[data-theme="light"] .section--surface { background: linear-gradient(180deg, #EFE8DC 0%, #F3EDE3 100%); border-color: var(--line); }
 :root[data-theme="light"] .marquee { background: #EFE8DC; }
 :root[data-theme="light"] .footer { background: #EDE5D7; }
-:root[data-theme="light"] .footer__mark { -webkit-text-stroke-color: rgba(139,107,46,.35); }
 
 /* Product stages: soft warm studio light */
 :root[data-theme="light"] .card__media { background: radial-gradient(ellipse at 50% 62%, #FFFFFF 0%, #F1EADD 58%, #E7DDCC 100%); }
