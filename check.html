@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Spray Effect Check | Classical Scents</title>
+<style>
+  :root { --bg: #0B0B0B; --card: #151515; --line: #2A2A2A; --gold: #C9A55C; --text: #F2EDE4; --muted: #A39C90; --ok: #7BC47F; --bad: #E58A78; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 32px 16px 56px; }
+  main { max-width: 640px; margin: 0 auto; }
+  .eyebrow { color: var(--gold); font-size: 12px; letter-spacing: .24em; text-transform: uppercase; margin: 0 0 8px; }
+  h1 { font: 500 34px/1.1 Georgia, serif; margin: 0 0 24px; }
+  .verdict { border: 1px solid var(--line); border-left: 4px solid var(--gold); background: var(--card); padding: 18px 20px; margin-bottom: 24px; font-size: 18px; }
+  .verdict.ok { border-left-color: var(--ok); } .verdict.bad { border-left-color: var(--bad); }
+  ul { list-style: none; padding: 0; margin: 0 0 24px; border: 1px solid var(--line); }
+  li { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 13px 16px; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  li span:last-child { font-weight: 600; text-align: right; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+  .fix { background: var(--card); border: 1px solid var(--line); padding: 16px 20px; margin-bottom: 24px; }
+  .fix h2 { font: 600 15px/1.3 system-ui, sans-serif; margin: 0 0 8px; color: var(--gold); }
+  .fix p { margin: 0 0 6px; color: var(--muted); }
+  a.btn { display: inline-block; padding: 12px 22px; background: var(--gold); color: #111; text-decoration: none; font-weight: 600; letter-spacing: .06em; }
+  a.btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Classical Scents</p>
+  <h1>Spray effect check</h1>
+  <div class="verdict" id="verdict">Checking this device…</div>
+  <ul id="rows"></ul>
+  <div id="fixes"></div>
+  <a class="btn" href="index.html">Open the website</a>
+  <p class="muted" style="margin-top:20px;font-size:14px">Take a screenshot of this page on any device where the spray does not appear.</p>
+</main>
+<script>
+(function () {
+  var rows = [], fixes = [], reasons = [];
+  function row(label, value, good) { rows.push('<li><span>' + label + '</span><span class="' + (good === true ? 'ok' : good === false ? 'bad' : 'muted') + '">' + value + '</span></li>'); }
+
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  row('Animations on this device', reduce ? 'Turned off' : 'On', !reduce);
+  if (reduce) {
+    reasons.push('animations are turned off on this device');
+    fixes.push(['Turn animations back on',
+      'Windows 11: Settings, Accessibility, Visual effects, switch on Animation effects.',
+      'Windows 10: Settings, Ease of Access, Display, switch on Show animations in Windows.',
+      'Mac: System Settings, Accessibility, Display, switch off Reduce motion. iPhone: Settings, Accessibility, Motion, switch off Reduce Motion.']);
+  }
+
+  var storage = true;
+  try { sessionStorage.setItem('cs_check', '1'); sessionStorage.removeItem('cs_check'); } catch (e) { storage = false; }
+  row('Site storage', storage ? 'Allowed' : 'Blocked', storage);
+  if (!storage) {
+    reasons.push('the browser blocks site storage');
+    fixes.push(['Allow site data', 'In the browser settings, under cookies and site data, allow sites to save data, or add this site as an exception.']);
+  }
+
+  var net = navigator.connection || {};
+  var saver = !!net.saveData, slow = /2g/.test(net.effectiveType || '');
+  row('Data saver', saver ? 'On' : 'Off', !saver);
+  row('Connection', net.effectiveType ? net.effectiveType.toUpperCase() + (slow ? ', very slow' : '') : 'Not reported by this browser', net.effectiveType ? !slow : null);
+  if (saver) { reasons.push('data saver is on'); fixes.push(['Turn off data saver', 'Switch off the data saver or Lite mode in the browser settings.']); }
+  if (slow) reasons.push('the connection is very slow');
+
+  var ua = navigator.userAgent, browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  var modern = CSS.supports('aspect-ratio: 1') && CSS.supports('inset: 0') && !!window.Promise;
+  row('Browser', browser + (modern ? '' : ', too old'), modern);
+  if (!modern) { reasons.push('the browser is out of date'); fixes.push(['Update the browser', 'Install the latest version of Chrome, Edge, Firefox or Safari.']); }
+
+  var started = performance.now(), names = ['bottle', 'mist', 'drops'];
+  Promise.all(names.map(function (n) {
+    var i = new Image(); i.src = 'images/intro-' + n + '.webp?check=' + Date.now(); return i.decode();
+  })).then(function () {
+    var ms = Math.round(performance.now() - started), fast = ms <= 2500;
+    row('Effect images loaded in', (ms / 1000).toFixed(1) + ' s', fast);
+    if (!fast) reasons.push('the effect images take more than 2.5 seconds to load, so it waits for the next page');
+    finish();
+  }, function () {
+    row('Effect images', 'Could not load', false);
+    reasons.push('the effect images could not load, perhaps blocked by a firewall or ad blocker');
+    finish();
+  });
+
+  function finish() {
+    document.getElementById('rows').innerHTML = rows.join('');
+    var v = document.getElementById('verdict');
+    if (reasons.length) { v.className = 'verdict bad'; v.textContent = 'The spray is skipped here because ' + reasons.join(', and ') + '.'; }
+    else { v.className = 'verdict ok'; v.textContent = 'Everything looks fine. The spray should play on this device. If it still does not, refresh the website once.'; }
+    document.getElementById('fixes').innerHTML = fixes.map(function (f) { return '<div class="fix"><h2>' + f[0] + '</h2>' + f.slice(1).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'; }).join('');
+  }
+})();
+</script>
+</body>
+</html>
