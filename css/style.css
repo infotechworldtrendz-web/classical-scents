@@ -429,6 +429,7 @@ input[type="range"] { width: 100%; accent-color: var(--gold); }
 @media (min-width: 1000px) { .shop { grid-template-columns: 260px 1fr; gap: var(--s6); } }
 .filters__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s2); }
 .filters__head h2 { font-size: 1.4rem; }
+.fgroup[hidden] { display: none; }
 .fgroup { border-top: 1px solid var(--line); padding: var(--s2) 0; }
 .fgroup > summary { list-style: none; cursor: pointer; font-size: 0.76rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-pale); display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
 .fgroup > summary::-webkit-details-marker { display: none; }

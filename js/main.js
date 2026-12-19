@@ -363,6 +363,8 @@
     $('#f-family').innerHTML = fams.map(function (x) { return '<label class="check"><input type="checkbox" name="family" value="' + x + '"' + (st.family.indexOf(x) > -1 ? ' checked' : '') + '>' + x + '<span class="n">' + count(function (p) { return p.family === x; }) + '</span></label>'; }).join('');
     $('#f-collection').innerHTML = COLLECTIONS.map(function (c) { return '<label class="check"><input type="checkbox" name="collection" value="' + c.slug + '"' + (st.collection.indexOf(c.slug) > -1 ? ' checked' : '') + '>' + c.name + '<span class="n">' + (c.slug === 'gift-sets' ? BUNDLES.length : count(function (p) { return p.collection === c.slug; })) + '</span></label>'; }).join('');
     $$('input[name="gender"]', f).forEach(function (i) { i.checked = st.gender.indexOf(i.value) > -1; });
+    // every perfume at one price: a price filter would do nothing, so hide it
+    if (PMIN === PMAX) { st.min = PMIN; st.max = PMAX; $('#f-min').closest('.fgroup').hidden = true; }
     var mn = $('#f-min'), mx = $('#f-max'); mn.min = mx.min = PMIN; mn.max = mx.max = PMAX; mn.value = st.min; mx.value = st.max;
     $('#f-instock').checked = st.instock; $('#sort').value = st.sort;
     function heading() {

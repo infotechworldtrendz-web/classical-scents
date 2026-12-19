@@ -38,7 +38,7 @@ var PRODUCTS = [
     id: 1, slug: 'royal', name: 'Royal', gender: 'unisex', collection: 'prive', type: 'extrait', family: 'Oriental',
     topNotes: ['Saffron', 'Bergamot', 'Pink Pepper'], heartNotes: ['Oud', 'Rose', 'Cedar'], baseNotes: ['Amber', 'Vanilla', 'Musk'],
     keyNotes: ['Saffron', 'Oud', 'Amber'], longevity: 14, sillage: 4,
-    sizes: [{ ml: 30, price: 2950, originalPrice: null }, { ml: 50, price: 4450, originalPrice: 5250 }, { ml: 100, price: 6950, originalPrice: null }],
+    sizes: [{ ml: 50, price: 1800, originalPrice: 2000 }],
     badges: ['bestseller'], rating: 4.9, reviewCount: 236, stock: 32,
     description: 'Saffron and smoky oud poured over golden amber, in a bottle that fades from black to honey. Royal is the scent you wear when the evening matters and you intend to be remembered.',
     howToWear: 'Two sprays on the neck and one on the chest. Let it settle for ten minutes; the oud softens and the amber stays for the rest of the night.',
@@ -48,7 +48,7 @@ var PRODUCTS = [
     id: 2, slug: 'queen', name: 'Queen', gender: 'women', collection: 'signature', type: 'extrait', family: 'Floral',
     topNotes: ['Raspberry', 'Pink Pepper', 'Mandarin'], heartNotes: ['Rose', 'Peony', 'Jasmine'], baseNotes: ['Vanilla', 'White Musk', 'Sandalwood'],
     keyNotes: ['Rose', 'Raspberry', 'Vanilla'], longevity: 10, sillage: 3,
-    sizes: [{ ml: 30, price: 2650, originalPrice: null }, { ml: 50, price: 3950, originalPrice: null }, { ml: 100, price: 6250, originalPrice: null }],
+    sizes: [{ ml: 50, price: 1800, originalPrice: 2000 }],
     badges: ['new'], rating: 4.8, reviewCount: 118, stock: 40,
     description: 'Juicy raspberry and pink pepper open onto a bouquet of rose and peony, softened by vanilla musk. Bright, feminine and confident, like its rose-to-sapphire bottle.',
     howToWear: 'Spray on wrists, neck and the hem of a dupatta. Two sprays are plenty for daytime; add one more for an evening event.',
@@ -58,7 +58,7 @@ var PRODUCTS = [
     id: 3, slug: 'alpha', name: 'Alpha', gender: 'men', collection: 'signature', type: 'extrait', family: 'Woody',
     topNotes: ['Bergamot', 'Black Pepper', 'Cardamom'], heartNotes: ['Lavender', 'Vetiver', 'Geranium'], baseNotes: ['Cedarwood', 'Amberwood', 'Tonka'],
     keyNotes: ['Pepper', 'Vetiver', 'Cedarwood'], longevity: 12, sillage: 3,
-    sizes: [{ ml: 30, price: 2650, originalPrice: null }, { ml: 50, price: 3950, originalPrice: 4650 }, { ml: 100, price: 6250, originalPrice: null }],
+    sizes: [{ ml: 50, price: 1800, originalPrice: 2000 }],
     badges: ['bestseller'], rating: 4.8, reviewCount: 204, stock: 45,
     description: 'Peppered bergamot and cardamom over a dry heart of vetiver and lavender, finishing on polished cedar and amberwood. A sharp, grown-up signature for the office and well beyond it.',
     howToWear: 'Two sprays on the collar and one on the back of the neck. It projects cleanly for the first hours, then sits close and woody into the evening.',
@@ -68,7 +68,7 @@ var PRODUCTS = [
     id: 4, slug: 'divine', name: 'Divine', gender: 'unisex', collection: 'signature', type: 'extrait', family: 'Amber',
     topNotes: ['Pear', 'Mandarin', 'Neroli'], heartNotes: ['Orange Blossom', 'Jasmine', 'Honey'], baseNotes: ['Vanilla', 'Sandalwood', 'Benzoin'],
     keyNotes: ['Honey', 'Orange Blossom', 'Vanilla'], longevity: 11, sillage: 3,
-    sizes: [{ ml: 30, price: 2850, originalPrice: null }, { ml: 50, price: 4250, originalPrice: null }, { ml: 100, price: 6750, originalPrice: null }],
+    sizes: [{ ml: 50, price: 1800, originalPrice: 2000 }],
     badges: ['new'], rating: 4.8, reviewCount: 97, stock: 38,
     description: 'Golden honey and orange blossom glowing over creamy sandalwood and vanilla, as warm as the liquid in its clear glass. Soft enough for every day, rich enough to be noticed.',
     howToWear: 'Spray on pulse points and once on a scarf or shawl. Divine clings to fabric beautifully, so you will still catch it the next morning.',
@@ -79,14 +79,14 @@ var PRODUCTS = [
 /* Gift sets / bundles. items reference product ids; price is the set price, compareAt is the
    sum of the pieces bought separately (used for the "Save X%" badge). */
 var BUNDLES = [
-  { id: 'bundle-discovery', slug: 'signature-four', name: 'The Signature Four', subtitle: 'Alpha, Queen, Divine and Royal in 10ml sprays', items: [3, 2, 4, 1],
-    price: 3950, compareAt: 4950, image: 'images/bundle-discovery.jpg', stock: 40,
-    description: 'All four house signatures in 10ml travel sprays, boxed in black and gold. The easiest way to find yours before choosing a full bottle.' },
+  { id: 'bundle-discovery', slug: 'signature-four', name: 'The Signature Four', subtitle: 'Alpha, Queen, Divine and Royal, 50ml each', items: [3, 2, 4, 1],
+    price: 7200, compareAt: 8000, image: 'images/bundle-discovery.jpg', stock: 40,
+    description: 'All four house signatures in full 50ml bottles, boxed in black and gold. One for every mood and every occasion.' },
   { id: 'bundle-oud-trio', slug: 'royal-divine-duo', name: 'Royal & Divine', subtitle: 'Royal 50ml and Divine 50ml', items: [1, 4],
-    price: 7650, compareAt: 8700, image: 'images/bundle-oud-trio.jpg', stock: 15,
+    price: 3600, compareAt: 4000, image: 'images/bundle-oud-trio.jpg', stock: 15,
     description: 'Smoky saffron oud and golden honey amber, boxed together. Our most-gifted pairing for Eid and weddings.' },
   { id: 'bundle-duo', slug: 'his-and-hers-duo', name: 'His & Hers Duo', subtitle: 'Alpha 50ml and Queen 50ml', items: [3, 2],
-    price: 6950, compareAt: 7900, image: 'images/bundle-duo.jpg', stock: 25,
+    price: 3600, compareAt: 4000, image: 'images/bundle-duo.jpg', stock: 25,
     description: 'A sharp woody signature for him and a rosy floral for her, boxed together with a handwritten card. The anniversary gift that gets used every day.' }
 ];
 
@@ -99,7 +99,7 @@ var REVIEWS = [
   { productId: 1,  name: 'Bilal A.',   city: 'Rawalpindi', rating: 5, featured: true,  quote: 'Royal is the only perfume I have bought twice. The saffron opening is unreal and the amber lasts well past midnight.' },
   { productId: 2,  name: 'Sana M.',    city: 'Lahore',     rating: 5, featured: true,  quote: 'Queen is my wedding-season scent. Sweet without being childish, and it stays on my dupatta all evening.' },
   { productId: 3,  name: 'Taha J.',    city: 'Hyderabad',  rating: 5, featured: false, quote: 'Alpha lasts through a full shift and the drive home. Clean, woody and exactly as described.' },
-  { productId: 4,  name: 'Hira B.',    city: 'Multan',     rating: 4, featured: false, quote: 'Divine is soft, warm and honeyed. I wish the 30ml were a little bigger because I reach for it every day.' },
+  { productId: 4,  name: 'Hira B.',    city: 'Multan',     rating: 4, featured: false, quote: 'Divine is soft, warm and honeyed. I reach for it every day.' },
 ];
 
 /* Data validation: runs once on load and reports problems in the console without breaking the page. */
