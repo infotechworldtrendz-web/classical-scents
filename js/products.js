@@ -15,8 +15,8 @@ var FREE_SHIPPING_THRESHOLD = 5000;
 var BRAND = {
   name: 'Classical Scents',
   url: 'https://classicalscents.com/',
-  phone: '+92 300 1234567',
-  whatsapp: '923001234567',
+  phone: '+92 326 1133967',
+  whatsapp: '923261133967',
   email: 'hello@classicalscents.com',
   address: 'Shop 12, Zamzama Boulevard, DHA Phase 5, Karachi 75500',
   instagram: 'https://instagram.com/classicalscents'

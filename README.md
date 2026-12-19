@@ -53,7 +53,7 @@ Rules the site relies on:
 - `-X%` badges, Sold Out, "from" prices, the quiz and search are all computed from this data. Nothing is hard-coded in HTML.
 - A validator runs on every page load and logs any data problem to the browser console.
 - Bundles live in `BUNDLES` (set price + `compareAt` for the Save X% badge). Reviews live in `REVIEWS`; `productId` must match the product the quote mentions.
-- Phone, WhatsApp number, email and address: edit `BRAND` at the top of `products.js` **and** the matching text in the footer of each HTML page (search for `923001234567`).
+- Phone, WhatsApp number, email and address: edit `BRAND` at the top of `products.js` **and** the matching text in the footer of each HTML page (search for `923261133967`).
 
 ## Replace the placeholder images
 
