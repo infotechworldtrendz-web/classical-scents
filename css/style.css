@@ -968,25 +968,25 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 .page-hero { padding-top: 48px; padding-bottom: 32px; }
 
 /* ==========================================================================
-   BUTTON HOVER: one effect for the whole site
-   Outlined buttons fill with gold from the left and the text turns dark.
+   BUTTON HOVER
+   Outlined buttons stay dark: a fine inner frame draws in, a soft glow rises
+   from the bottom and the text brightens, so they never look like the gold ones.
    Gold buttons lift slightly while a band of light passes across them.
-   The fill is its own layer (::before), so it cannot be lost to a
-   "background" rule and leave the text unreadable.
    ========================================================================== */
-.btn { position: relative; isolation: isolate; overflow: hidden; --fill: linear-gradient(100deg, #C9A55C, #E6D3A3 55%, #C9A55C); --fill-text: #0B0B0B; }
-:root[data-theme="light"] .btn { --fill: #765922; --fill-text: #FFFCF6; }
-.btn::before { content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; }
-.btn--outline::before, .btn--ghost::before { background: var(--fill); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+.btn { position: relative; isolation: isolate; overflow: hidden; --glow: rgba(214,172,92,.5); --lit: #FFF3D2; --frame: #E6D3A3; }
+:root[data-theme="light"] .btn { --glow: rgba(201,165,92,.6); --lit: #3A2A0C; --frame: #765922; }
+.btn::before, .btn::after { content: ""; position: absolute; pointer-events: none; }
+.btn::before { inset: -1px; z-index: -1; }
+.btn--outline::before, .btn--ghost::before { background: radial-gradient(ellipse 70% 100% at 50% 100%, var(--glow), transparent 78%); opacity: 0; transform: translateY(45%); transition: opacity .45s ease, transform .55s var(--ease); }
+.btn--outline::after, .btn--ghost::after { inset: 5px; border: 1px solid var(--frame); border-radius: inherit; opacity: 0; transform: scale(.9, .55); transition: opacity .35s ease, transform .5s var(--ease); }
 .btn--gold::before { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.6) 50%, transparent 65%); transform: translateX(-110%); }
 @media (hover: hover) {
-  .btn--outline:not([disabled]):hover, .btn--ghost:not([disabled]):hover { color: var(--fill-text); border-color: var(--gold); }
-  .btn--outline:not([disabled]):hover::before, .btn--ghost:not([disabled]):hover::before { transform: scaleX(1); transform-origin: left; }
+  .btn--outline:not([disabled]):hover, .btn--ghost:not([disabled]):hover,
+  :root[data-theme="light"] .hero__cta .btn--outline:not([disabled]):hover { color: var(--lit); border-color: var(--gold); }
+  .btn--outline:not([disabled]):hover::before, .btn--ghost:not([disabled]):hover::before { opacity: 1; transform: none; }
+  .btn--outline:not([disabled]):hover::after, .btn--ghost:not([disabled]):hover::after { opacity: .75; transform: none; }
   .btn--gold:not([disabled]):hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(201,165,92,.6); }
   .btn--gold:not([disabled]):hover::before { transform: translateX(110%); transition: transform .7s var(--ease); }
-}
-.btn:not([disabled]):active { transform: translateY(0) scale(.98); }
-@media (hover: hover) {
-  :root[data-theme="light"] .hero__cta .btn--outline:not([disabled]):hover { color: var(--fill-text); border-color: var(--gold); }
   .contact__card .btn--gold:hover { color: #0B0B0B; }
 }
+.btn:not([disabled]):active { transform: translateY(0) scale(.98); }
