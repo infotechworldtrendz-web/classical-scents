@@ -84,11 +84,8 @@ strong { font-weight: 500; }
   white-space: nowrap;
 }
 .btn--gold { background: var(--gold-grad); color: #0B0B0B; border-color: var(--gold-soft); box-shadow: 0 0 0 0 rgba(201,165,92,0); }
-.btn--gold:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(201,165,92,.55); }
 .btn--outline { border-color: var(--gold); color: var(--gold-pale); background: transparent; }
-.btn--outline:hover { background: rgba(201,165,92,.1); }
 .btn--ghost { border-color: var(--line); color: var(--text); background: rgba(11,11,11,.85); backdrop-filter: blur(4px); }
-.btn--ghost:hover { border-color: var(--gold); }
 .btn--sm { min-height: 40px; padding: 0 var(--s2); font-size: 0.74rem; }
 .btn--block { width: 100%; }
 .btn[disabled], .btn.is-disabled { opacity: .45; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
@@ -614,9 +611,7 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 /* Buttons */
 .btn { min-height: 54px; padding: 0 34px; font-size: .72rem; letter-spacing: .24em; border-radius: 0; }
 .btn--sm { min-height: 42px; padding: 0 16px; font-size: .64rem; letter-spacing: .18em; }
-.btn--outline { border-color: rgba(201,165,92,.55); background: linear-gradient(var(--gold), var(--gold)) no-repeat 0 100% / 100% 0; transition: background-size .45s var(--ease), color .3s, border-color .3s; }
-.btn--outline:hover { background-color: transparent; background-size: 100% 100%; color: #0B0B0B; border-color: var(--gold); }
-.btn--outline[disabled]:hover { background-size: 100% 0; color: var(--gold-pale); }
+.btn--outline { border-color: rgba(201,165,92,.55); background: transparent; }
 .btn--ghost { border-color: rgba(255,255,255,.14); }
 .link { letter-spacing: .04em; }
 .chip { border-radius: 0; letter-spacing: .08em; }
@@ -800,7 +795,6 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 :root[data-theme="light"] .btn--gold,
 :root[data-theme="light"] .hero__cta .btn--gold { background: linear-gradient(135deg, #B8954F, #E6D3A3 45%, #C9A55C 60%, #A8863E); color: #1C1813; border-color: #A8863E; }
 :root[data-theme="light"] .hero__cta .btn--outline { color: var(--gold-pale); border-color: rgba(139,107,46,.55); }
-:root[data-theme="light"] .btn--outline:hover { color: #FFFCF6; }
 :root[data-theme="light"] .btn--ghost { background: rgba(255,252,246,.92); border-color: var(--line); color: var(--text); }
 :root[data-theme="light"] .count,
 :root[data-theme="light"] .bundle__save,
@@ -972,3 +966,27 @@ h1 em, h2 em, h3 em { font-style: italic; background: var(--gold-grad); -webkit-
 .footer__bottom { margin-top: 32px; }
 .reviews__nav { margin-top: 28px; }
 .page-hero { padding-top: 48px; padding-bottom: 32px; }
+
+/* ==========================================================================
+   BUTTON HOVER: one effect for the whole site
+   Outlined buttons fill with gold from the left and the text turns dark.
+   Gold buttons lift slightly while a band of light passes across them.
+   The fill is its own layer (::before), so it cannot be lost to a
+   "background" rule and leave the text unreadable.
+   ========================================================================== */
+.btn { position: relative; isolation: isolate; overflow: hidden; --fill: linear-gradient(100deg, #C9A55C, #E6D3A3 55%, #C9A55C); --fill-text: #0B0B0B; }
+:root[data-theme="light"] .btn { --fill: #765922; --fill-text: #FFFCF6; }
+.btn::before { content: ""; position: absolute; inset: -1px; z-index: -1; pointer-events: none; }
+.btn--outline::before, .btn--ghost::before { background: var(--fill); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+.btn--gold::before { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.6) 50%, transparent 65%); transform: translateX(-110%); }
+@media (hover: hover) {
+  .btn--outline:not([disabled]):hover, .btn--ghost:not([disabled]):hover { color: var(--fill-text); border-color: var(--gold); }
+  .btn--outline:not([disabled]):hover::before, .btn--ghost:not([disabled]):hover::before { transform: scaleX(1); transform-origin: left; }
+  .btn--gold:not([disabled]):hover { transform: translateY(-2px); box-shadow: 0 12px 28px -10px rgba(201,165,92,.6); }
+  .btn--gold:not([disabled]):hover::before { transform: translateX(110%); transition: transform .7s var(--ease); }
+}
+.btn:not([disabled]):active { transform: translateY(0) scale(.98); }
+@media (hover: hover) {
+  :root[data-theme="light"] .hero__cta .btn--outline:not([disabled]):hover { color: var(--fill-text); border-color: var(--gold); }
+  .contact__card .btn--gold:hover { color: #0B0B0B; }
+}
