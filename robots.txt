@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /cart.html
 
-Sitemap: https://classicalscents.com/sitemap.xml
+# Preview site: every page carries a noindex tag. Crawling stays allowed so
+# search engines can read that tag and drop pages they have already listed.
